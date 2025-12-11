@@ -1,0 +1,311 @@
+import { useState } from "react";
+
+function App() {
+  // ---------------------------------------
+  // Default Artwork Data
+  // ---------------------------------------
+  const [artworkList, setArtworkList] = useState([
+    { id: 1, title: "Abstract Dreams", tag: "abstract", desc: "Colorful abstract composition.", image: null, color: "#d4a5ff" },
+    { id: 2, title: "Golden Portrait", tag: "portrait", desc: "Warm tones and golden textures.", image: null, color: "#ffd59e" },
+    { id: 3, title: "Ocean Waves", tag: "nature", desc: "Blue ocean waves in motion.", image: null, color: "#9ed7ff" },
+    { id: 4, title: "Green Forest", tag: "nature", desc: "A calm forest landscape.", image: null, color: "#b7ffb3" },
+    { id: 5, title: "Night City", tag: "urban", desc: "City lights glowing at night.", image: null, color: "#ffc9c9" },
+  ]);
+
+  const [search, setSearch] = useState("");
+  const [lightbox, setLightbox] = useState(null);
+
+  // New Artwork Form States
+  const [newArt, setNewArt] = useState({
+    title: "",
+    tag: "",
+    desc: "",
+    image: null,
+  });
+
+  const [previewImg, setPreviewImg] = useState(null);
+
+  // ---------------------------------------
+  // Handle Image Upload
+  // ---------------------------------------
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const imgURL = URL.createObjectURL(file);
+      setNewArt({ ...newArt, image: imgURL });
+      setPreviewImg(imgURL);
+    }
+  };
+
+  // ---------------------------------------
+  // Add New Artwork
+  // ---------------------------------------
+  const addArtwork = (e) => {
+    e.preventDefault();
+
+    if (!newArt.title || !newArt.tag) {
+      alert("Please enter title and tag!");
+      return;
+    }
+
+    const newItem = {
+      id: artworkList.length + 1,
+      ...newArt,
+      color: "#eee", // fallback color
+    };
+
+    setArtworkList([...artworkList, newItem]);
+
+    // Reset form
+    setNewArt({
+      title: "",
+      tag: "",
+      desc: "",
+      image: null,
+    });
+    setPreviewImg(null);
+  };
+
+  // ---------------------------------------
+  // Filter artworks
+  // ---------------------------------------
+  const filteredArt = artworkList.filter((art) =>
+    art.tag.toLowerCase().includes(search.toLowerCase())
+  );
+
+  // ---------------------------------------
+  // Styles
+  // ---------------------------------------
+  const styles = {
+    container: {
+      textAlign: "center",
+      fontFamily: "Poppins, sans-serif",
+      background: "#faf8f6",
+      color: "#333",
+      paddingBottom: "40px",
+    },
+
+    hero: {
+      padding: "60px 20px",
+      background: "linear-gradient(135deg, #ffb5c2, #ffdca8)",
+      color: "#222",
+    },
+
+    title: { fontSize: "48px", fontWeight: "700" },
+    subtitle: { fontSize: "18px", marginTop: "10px" },
+
+    formContainer: {
+      background: "#fff",
+      padding: "20px",
+      width: "70%",
+      margin: "20px auto",
+      borderRadius: "15px",
+      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+      textAlign: "left",
+    },
+
+    input: {
+      width: "100%",
+      padding: "10px",
+      margin: "10px 0",
+      borderRadius: "10px",
+      border: "1px solid #aaa",
+      fontSize: "16px",
+    },
+
+    uploadBox: {
+      padding: "10px",
+      border: "2px dashed #bbb",
+      borderRadius: "10px",
+      textAlign: "center",
+      marginTop: "10px",
+    },
+
+    previewImg: {
+      width: "120px",
+      borderRadius: "10px",
+      marginTop: "10px",
+    },
+
+    addBtn: {
+      marginTop: "10px",
+      padding: "10px 20px",
+      background: "#ff9a76",
+      border: "none",
+      borderRadius: "10px",
+      fontSize: "16px",
+      cursor: "pointer",
+      color: "#fff",
+    },
+
+    galleryGrid: {
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+      gap: "20px",
+      padding: "20px",
+    },
+
+    galleryCard: {
+      height: "300px",
+      borderRadius: "14px",
+      cursor: "pointer",
+      transition: "0.3s",
+      boxShadow: "0 4px 10px rgba(0,0,0,0.15)",
+      padding: "15px",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "flex-start",
+      alignItems: "center",
+      background: "#fff",
+      textAlign: "center",
+    },
+
+    galleryImg: {
+      width: "100%",
+      height: "160px",
+      borderRadius: "10px",
+      objectFit: "cover",
+    },
+
+    lightbox: {
+      position: "fixed",
+      top: 0,
+      left: 0,
+      width: "100%",
+      height: "100%",
+      background: "rgba(0,0,0,0.8)",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      zIndex: 999,
+      cursor: "pointer",
+    },
+
+    lightboxContent: {
+      background: "#fff",
+      padding: "20px",
+      borderRadius: "20px",
+      width: "60%",
+      textAlign: "center",
+    },
+
+    footer: {
+      marginTop: "30px",
+      padding: "20px",
+      background: "#ffe9c7",
+      fontSize: "14px",
+    },
+  };
+
+  return (
+    <div style={styles.container}>
+      {/* HERO */}
+      <header style={styles.hero}>
+        <h1 style={styles.title}>🎨 ArtConnect</h1>
+        <p style={styles.subtitle}>Upload artworks, explore gallery, and showcase your creativity.</p>
+      </header>
+
+      {/* ADD ARTWORK FORM */}
+      <div style={styles.formContainer}>
+        <h2>Add New Artwork</h2>
+
+        <form onSubmit={addArtwork}>
+          <input
+            style={styles.input}
+            placeholder="Artwork Title"
+            value={newArt.title}
+            onChange={(e) => setNewArt({ ...newArt, title: e.target.value })}
+          />
+
+          <input
+            style={styles.input}
+            placeholder="Tag (nature, abstract, portrait...)"
+            value={newArt.tag}
+            onChange={(e) => setNewArt({ ...newArt, tag: e.target.value })}
+          />
+
+          <textarea
+            style={styles.input}
+            rows="3"
+            placeholder="Short description..."
+            value={newArt.desc}
+            onChange={(e) => setNewArt({ ...newArt, desc: e.target.value })}
+          />
+
+          <div style={styles.uploadBox}>
+            <p>Upload Artwork Image</p>
+            <input type="file" accept="image/*" onChange={handleImageUpload} />
+          </div>
+
+          {previewImg && <img src={previewImg} alt="Preview" style={styles.previewImg} />}
+
+          <button type="submit" style={styles.addBtn}>Add Artwork</button>
+        </form>
+      </div>
+
+      {/* SEARCH */}
+      <input
+        style={styles.input}
+        placeholder="Search by tag (abstract, nature, portrait...)"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+
+      {/* GALLERY */}
+      <section>
+        <h2>Explore Artworks</h2>
+
+        <div style={styles.galleryGrid}>
+          {filteredArt.map((art) => (
+            <div
+              key={art.id}
+              style={styles.galleryCard}
+              onClick={() => setLightbox(art)}
+            >
+              {art.image ? (
+                <img src={art.image} alt="Artwork" style={styles.galleryImg} />
+              ) : (
+                <div
+                  style={{
+                    ...styles.galleryImg,
+                    background: art.color,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    fontWeight: "600",
+                  }}
+                >
+                  {art.title}
+                </div>
+              )}
+              <h3>{art.title}</h3>
+              <p style={{ opacity: 0.7 }}>#{art.tag}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* LIGHTBOX POPUP */}
+      {lightbox && (
+        <div style={styles.lightbox} onClick={() => setLightbox(null)}>
+          <div style={styles.lightboxContent}>
+            {lightbox.image ? (
+              <img src={lightbox.image} alt="Art" style={{ width: "80%", borderRadius: "10px" }} />
+            ) : (
+              <div style={{ fontSize: "30px", fontWeight: "600" }}>{lightbox.title}</div>
+            )}
+
+            <h2>{lightbox.title}</h2>
+            <p>Tag: #{lightbox.tag}</p>
+            <p>{lightbox.desc}</p>
+          </div>
+        </div>
+      )}
+
+      {/* FOOTER */}
+      <footer style={styles.footer}>© 2025 ArtConnect • Upload & Explore Art</footer>
+    </div>
+  );
+}
+
+export default App;
